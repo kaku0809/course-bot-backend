@@ -1,115 +1,345 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="kk">
 <head>
-  <meta charset="UTF-8">
-  <title>Курс | Mini App</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta charset="UTF-8" />
+  <title>Робототехника курсы | Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top, #1f2933, #050816);
+      --card-bg: rgba(15, 23, 42, 0.92);
+      --primary: #22d3ee;
+      --accent: #a855f7;
+      --text-main: #f9fafb;
+      --text-sub: #9ca3af;
+      --radius: 18px;
+      --shadow: 0 12px 35px rgba(0,0,0,0.55);
+      --border-glow: 0 0 12px rgba(34,211,238,0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: system-ui, sans-serif;
       margin: 0;
-      padding: 18px;
-      background: #f5f5f5;
-    }
-    .card {
-      background: #fff;
       padding: 16px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      background: var(--bg-gradient);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
     }
-    .title {
-      font-size: 22px;
-      font-weight: bold;
-      margin-bottom: 8px;
+
+    .header-card {
+      position: relative;
+      padding: 20px 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(34,211,238,0.25), rgba(168,85,247,0.35));
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      overflow: hidden;
     }
-    .btn {
-      padding: 10px 14px;
+
+    .header-card::after {
+      content: "🤖";
+      position: absolute;
+      right: 18px;
+      bottom: 10px;
+      font-size: 42px;
+      opacity: 0.8;
+      filter: drop-shadow(0 0 10px rgba(34,211,238,0.9));
+    }
+
+    .course-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .course-subtitle {
+      margin-top: 6px;
       font-size: 15px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
+      color: #e5e7eb;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34,197,94,0.9);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(148,163,184,0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title span.icon {
+      font-size: 18px;
+    }
+
+    .label {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    #user-id {
+      font-size: 15px;
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    #access-status {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .lessons-list {
       margin-top: 8px;
     }
-    .btn-primary {
-      background: #2a9d8f;
-      color: white;
+
+    .lesson-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(55,65,81,0.8);
     }
-    .btn-secondary {
-      background: #dcdcdc;
-      color: black;
+
+    .lesson-row:last-child {
+      border-bottom: none;
+    }
+
+    .lesson-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-width: 75%;
+    }
+
+    .lesson-title {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .lesson-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .badge-locked,
+    .badge-open {
+      min-width: 70px;
+      text-align: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-locked {
+      background: rgba(75,85,99,0.7);
+      color: #e5e7eb;
+    }
+
+    .badge-open {
+      background: rgba(34,197,94,0.18);
+      color: #4ade80;
+      box-shadow: 0 0 10px rgba(34,197,94,0.55);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      cursor: pointer;
+      box-shadow: var(--border-glow);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .steps {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .steps span {
+      color: var(--primary);
+      font-weight: 600;
     }
   </style>
 </head>
 
 <body>
 
-  <div class="card">
-    <div class="title">Добро пожаловать 👋</div>
-    <p id="user-info">Загрузка пользователя...</p>
+  <!-- ЖОҒАРҒЫ БӨЛІК -->
+  <div class="header-card">
+    <div class="course-title">Робототехника курсы</div>
+    <div class="course-subtitle">Болашақтың қаласын жасайтын оқушыларға арналған 👾</div>
+
+    <div class="chip">
+      <div class="chip-dot"></div>
+      Тікелей Telegram ішіндегі мини-платформа
+    </div>
   </div>
 
+  <!-- ПАЙДАЛАНУШЫ ЖӘНЕ ҚОЛ ЖЕТКІЗУ -->
   <div class="card">
-    <div class="title">Доступ к курсу</div>
-    <p id="access-status">Проверяем доступ...</p>
+    <div class="card-title">
+      <span class="icon">👤</span>
+      <span>Пайдаланушы</span>
+    </div>
 
-    <button id="pay-btn" class="btn btn-primary">Оплатить</button>
-    <button id="open-course-btn" class="btn btn-secondary" style="display:none;">
-      Открыть материалы
-    </button>
+    <div class="label">Сіздің Telegram ID:</div>
+    <div id="user-id">жүктелуде...</div>
+
+    <div id="access-status">Қол жеткізуді тексеріп жатырмыз...</div>
   </div>
 
+  <!-- САБАҚТАР ТІЗІМІ -->
   <div class="card">
-    <div class="title">Как оплатить</div>
-    <p>
-      1️⃣ Оплатите курс на Kaspi.<br>
-      2️⃣ Отправьте чек в Telegram-бот.<br>
-      3️⃣ Админ подтвердит — и доступ будет открыт автоматически.
-    </p>
+    <div class="card-title">
+      <span class="icon">🤖</span>
+      <span>Сабақтар</span>
+    </div>
+
+    <div class="lessons-list">
+      <div class="lesson-row">
+        <div class="lesson-main">
+          <div class="lesson-title">1-сабақ — Роботтар әлеміне кіріспе</div>
+          <div class="lesson-sub">Негізгі түсініктер, қауіпсіздік ережелері</div>
+        </div>
+        <div id="lesson1-status" class="badge-locked">🔒 Жабық</div>
+      </div>
+
+      <div class="lesson-row">
+        <div class="lesson-main">
+          <div class="lesson-title">2-сабақ — Сенсорлар және микроконтроллер</div>
+          <div class="lesson-sub">ESP32 / Arduino арқылы басқару</div>
+        </div>
+        <div id="lesson2-status" class="badge-locked">🔒 Жабық</div>
+      </div>
+
+      <div class="lesson-row">
+        <div class="lesson-main">
+          <div class="lesson-title">3-сабақ — Ақылды қала жобасы</div>
+          <div class="lesson-sub">Бағдаршам, дрон, смарт-үй макеті</div>
+        </div>
+        <div id="lesson3-status" class="badge-locked">🔒 Жабық</div>
+      </div>
+    </div>
   </div>
 
-<script>
-  const tg = window.Telegram.WebApp;
-  tg.expand();
+  <!-- ТӨЛЕМ БӨЛІМІ -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon">💳</span>
+      <span>Төлем және қол жеткізу</span>
+    </div>
 
-  const params = new URLSearchParams(window.location.search);
-  const tg_id = params.get("tg_id");
+    <div class="steps">
+      <div><span>1.</span> Kaspi арқылы курсқа төлем жасайсыз.</div>
+      <div><span>2.</span> Чекті Telegram-ботқа жібересіз.</div>
+      <div><span>3.</span> Мұғалім растағаннан кейін сабақтар ашылады.</div>
+    </div>
 
-  document.getElementById("user-info").innerText =
-    tg_id ? `Ваш Telegram ID: ${tg_id}` : "ID не передан.";
+    <button class="btn-primary" id="pay-btn">Kaspi арқылы төлеу туралы мәлімет</button>
+  </div>
 
-  async function checkAccess() {
-    const resp = await fetch("/api/check_access", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ tg_id })
-    });
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
 
-    const data = await resp.json();
-    const status = document.getElementById("access-status");
-    const openBtn = document.getElementById("open-course-btn");
+    const params = new URLSearchParams(window.location.search);
+    const tg_id = params.get("tg_id");
 
-    if (data.has_access) {
-      status.innerText = "✅ Доступ открыт!";
-      openBtn.style.display = "inline-block";
-    } else {
-      status.innerText = "❌ Доступ закрыт. Оплатите курс.";
+    const userIdEl = document.getElementById("user-id");
+    const accessStatusEl = document.getElementById("access-status");
+
+    userIdEl.innerText = tg_id ? tg_id : "ID анықталмады";
+
+    async function checkAccess() {
+      try {
+        const resp = await fetch("/api/check_access", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tg_id })
+        });
+
+        const data = await resp.json();
+        const hasAccess = data.has_access;
+
+        const l1 = document.getElementById("lesson1-status");
+        const l2 = document.getElementById("lesson2-status");
+        const l3 = document.getElementById("lesson3-status");
+
+        if (hasAccess) {
+          accessStatusEl.innerText = "✅ Сізде курсқа қол жеткізу ашық!";
+          l1.className = "badge-open";
+          l2.className = "badge-open";
+          l3.className = "badge-open";
+          l1.innerText = "▶️ Ашық";
+          l2.innerText = "▶️ Ашық";
+          l3.innerText = "▶️ Ашық";
+        } else {
+          accessStatusEl.innerText = "🚫 Әзірге қол жеткізу жабық. Алдымен курсты төлеңіз.";
+        }
+      } catch (e) {
+        accessStatusEl.innerText = "⚠️ Қате: серверге қосылу мүмкін емес.";
+      }
     }
-  }
 
-  checkAccess();
+    checkAccess();
 
-  document.getElementById("pay-btn").onclick = () => {
-    alert("Переведите сумму на Kaspi:\n+7 XXX XXX ХХ ХХ\nКомментарий: КУРС");
-  };
-
-  document.getElementById("open-course-btn").onclick = () => {
-    alert("Здесь можно будет открыть материалы курса.");
-  };
-</script>
-
+    document.getElementById("pay-btn").onclick = () => {
+      alert(
+        "Kaspi арқылы төлем:\n\n" +
+        "1) Kaspi Gold / QR бойынша төлем жасайсыз.\n" +
+        "2) Чек скриншотын Telegram-ботқа жібересіз.\n" +
+        "3) Мұғалім растағаннан кейін барлық сабақтар ашылады."
+      );
+    };
+  </script>
 </body>
 </html>
