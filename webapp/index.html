@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Курс | Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 18px;
+      background: #f5f5f5;
+    }
+    .card {
+      background: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .title {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .btn {
+      padding: 10px 14px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-primary {
+      background: #2a9d8f;
+      color: white;
+    }
+    .btn-secondary {
+      background: #dcdcdc;
+      color: black;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <div class="title">Добро пожаловать 👋</div>
+    <p id="user-info">Загрузка пользователя...</p>
+  </div>
+
+  <div class="card">
+    <div class="title">Доступ к курсу</div>
+    <p id="access-status">Проверяем доступ...</p>
+
+    <button id="pay-btn" class="btn btn-primary">Оплатить</button>
+    <button id="open-course-btn" class="btn btn-secondary" style="display:none;">
+      Открыть материалы
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="title">Как оплатить</div>
+    <p>
+      1️⃣ Оплатите курс на Kaspi.<br>
+      2️⃣ Отправьте чек в Telegram-бот.<br>
+      3️⃣ Админ подтвердит — и доступ будет открыт автоматически.
+    </p>
+  </div>
+
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+
+  const params = new URLSearchParams(window.location.search);
+  const tg_id = params.get("tg_id");
+
+  document.getElementById("user-info").innerText =
+    tg_id ? `Ваш Telegram ID: ${tg_id}` : "ID не передан.";
+
+  async function checkAccess() {
+    const resp = await fetch("/api/check_access", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ tg_id })
+    });
+
+    const data = await resp.json();
+    const status = document.getElementById("access-status");
+    const openBtn = document.getElementById("open-course-btn");
+
+    if (data.has_access) {
+      status.innerText = "✅ Доступ открыт!";
+      openBtn.style.display = "inline-block";
+    } else {
+      status.innerText = "❌ Доступ закрыт. Оплатите курс.";
+    }
+  }
+
+  checkAccess();
+
+  document.getElementById("pay-btn").onclick = () => {
+    alert("Переведите сумму на Kaspi:\n+7 XXX XXX ХХ ХХ\nКомментарий: КУРС");
+  };
+
+  document.getElementById("open-course-btn").onclick = () => {
+    alert("Здесь можно будет открыть материалы курса.");
+  };
+</script>
+
+</body>
+</html>
